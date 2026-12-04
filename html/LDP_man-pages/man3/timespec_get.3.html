@@ -1,0 +1,153 @@
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<HTML><HEAD><TITLE>Man page of timespec_get</TITLE>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<LINK REL="stylesheet" TYPE="text/css" HREF="../../../jm.css">
+</HEAD>
+<BODY>
+
+<H1>timespec_get</H1>
+Section: C Library Functions (3)<BR>Updated: 2026-02-11<BR><A HREF="#index">Index</A>
+<A HREF="../../../index.html">JM Home Page</A>
+<A HREF="../../../manual/LDP_man-pages/release/man3/timespec_get.3">roff page</A><HR>
+
+<A NAME="lbAB">&nbsp;</A>
+<H2>名前</H2>
+
+clock_getres, clock_gettime - クロックと時間の関数 の ISO C インタフェース
+<A NAME="lbAC">&nbsp;</A>
+<H2>ライブラリ</H2>
+
+標準 C ライブラリ (<I>libc</I>,~<I>-lc</I>)
+<A NAME="lbAD">&nbsp;</A>
+<H2>書式</H2>
+
+<PRE>
+<B>#include &lt;<A HREF="file:///usr/include/time.h">time.h</A>&gt;</B>
+
+<B>int timespec_get(struct timespec *</B><I>res</I><B>, int </B><I>base</I><B>);</B>
+<B>int timespec_getres(struct timespec *</B><I>tp</I><B>, int </B><I>base</I><B>);</B>
+</PRE>
+
+<P>
+
+
+glibc 向けの機能検査マクロの要件 (<B><A HREF="../man7/feature_test_macros.7.html">feature_test_macros</A></B>(7)  参照):
+
+<P>
+
+<B>timespec_get</B>(), <B>TIME_UTC</B>:
+<PRE>
+    _ISOC11_SOURCE
+</PRE>
+
+<P>
+
+<B>timespec_getres</B>(), <B>TIME_MONOTONIC</B>, <B>TIME_ACTIVE</B>,
+<B>TIME_THREAD_ACTIVE</B>:
+<PRE>
+    _ISOC23_SOURCE
+</PRE>
+
+<A NAME="lbAE">&nbsp;</A>
+<H2>説明</H2>
+
+The <B>timespec_get</B>() 関数は、指定された基準時間に基づいて、現在の時刻を、<I>res</I> が指す
+<B>timespec</B>(3type) 構造体に格納します。
+<P>
+
+<I>tp</I> が NULL でない場合、<B>timespec_getres</B>() 関数は、<I>tp</I> によって <B>timespec</B>(3type)
+が指す構造体内の指定された時間基準で  <B>timespec_get</B>()
+が取り出した時刻の精度を格納します。特定の時間基準では、精度は呼び出し元のプロセスの生存中は一定です。
+<P>
+
+基準時間 <I>base</I> は、次のいずれかです:
+<DL COMPACT>
+<DT><B>TIME_UTC</B><DD>
+実(例 壁時計)時間を計測するシステム全体の時間ベース。この時間ベースの時間と分解能は、それぞれ
+<I>clock_gettime(CLOCK_REALTIME,&nbsp;res)</I> と <I>clock_getres(CLOCK_REALTIME,&nbsp;tp)</I> によって取得される時間と分解能と同じです。
+<DT><B>TIME_MONOTONIC</B><DD>
+システムのリアルタイムクロックが設定または調整されても、プロセス内の時間が減少しない、特定されていない過去の時点からの時間を測定する時間ベース。この時間ベースの時間と分解能は、それぞれ
+<I>clock_gettime(CLOCK_MONOTONIC,&nbsp;res)</I> と <I>clock_getres(CLOCK_MONOTONIC,&nbsp;tp)</I> によって取得されたものと同じです。
+<DT><B>TIME_ACTIVE</B><DD>
+コール側プロセスによって消費された CPU
+時間を測定するプロセス固有の時間ベース。この時間ベースの時間と分解能は、<I>clock_gettime(CLOCK_PROCESS_CPUTIME_ID,&nbsp;res)</I> と <I>clock_getres(CLOCK_PROCESS_CPUTIME_ID,&nbsp;tp)</I> によってそれぞれ取得されたものと同じです。
+<DT><B>TIME_THREAD_ACTIVE</B><DD>
+コール側スレッドが消費した CPU
+時間を測定するスレッド固有の時間ベース。この時間ベースの時間と分解能は、<I>clock_gettime(CLOCK_THREAD_CPUTIME_ID,&nbsp;res)</I> と <I>clock_getres(CLOCK_THREAD_CPUTIME_ID,&nbsp;tp)</I> がそれぞれ取得したものと同じです。
+</DL>
+<A NAME="lbAF">&nbsp;</A>
+<H2>返り値</H2>
+
+<B>timespec_get</B>() は、サポートされている時間ベースで、現在の時刻の取得に成功した場合はゼロ以外の <I>base</I>
+を返し、それ以外の場合は 0 を返します。
+<P>
+
+<B>timespec_getres</B>() は、サポートされている時間ベースの場合はゼロ以外の <I>base</I> を返し、それ以外の場合は 0 を返します。
+<A NAME="lbAG">&nbsp;</A>
+<H2>属性</H2>
+
+この節で使用されている用語の説明については、 <B>attributes</B>(7) を参照してください。
+<TABLE BORDER>
+<TR VALIGN=top><TD><B>インターフェース</B></TD><TD><B>属性</B></TD><TD><B>値</B><BR></TD></TR>
+<TR VALIGN=top><TD>
+
+
+<B>timespec_get</B>(),
+<B>timespec_getres</B>()
+</TD><TD>Thread safety</TD><TD>MT-Safe<BR></TD></TR>
+</TABLE>
+
+<A NAME="lbAH">&nbsp;</A>
+<H2>標準規格</H2>
+
+<DL COMPACT>
+<DT><B>timespec_get</B>()<DD>
+C23, POSIX.1-2024.
+<DT><B>TIME_UTC</B><DD>
+C23 (ISO Cはタイムエポックを規定していませんが)、POSIX.1-2024。
+<DT><B>timespec_getres</B>()<DD>
+<DT><B>TIME_MONOTONIC</B><DD>
+<DT><B>TIME_ACTIVE</B><DD>
+<DT><B>TIME_THREAD_ACTIVE</B><DD>
+C23.
+</DL>
+<A NAME="lbAI">&nbsp;</A>
+<H2>歴史</H2>
+
+<DL COMPACT>
+<DT><B>timespec_get</B>()<DD>
+<DT><B>TIME_UTC</B><DD>
+C11, POSIX.1-2024, glibc 2.16, musl 1.1.10.
+<DT><B>timespec_getres</B>()<DD>
+C23, glibc 2.34.
+<DT><B>TIME_MONOTONIC</B><DD>
+<DT><B>TIME_ACTIVE</B><DD>
+<DT><B>TIME_THREAD_ACTIVE</B><DD>
+C23, glibc 2.43.
+</DL>
+<A NAME="lbAJ">&nbsp;</A>
+<H2>関連項目</H2>
+
+<B><A HREF="../man2/clock_gettime.2.html">clock_gettime</A></B>(2), <B><A HREF="../man2/clock_getres.2.html">clock_getres</A></B>(2)
+<P>
+
+<HR>
+<A NAME="index">&nbsp;</A><H2>Index</H2>
+<DL>
+<DT><A HREF="#lbAB">名前</A><DD>
+<DT><A HREF="#lbAC">ライブラリ</A><DD>
+<DT><A HREF="#lbAD">書式</A><DD>
+<DT><A HREF="#lbAE">説明</A><DD>
+<DT><A HREF="#lbAF">返り値</A><DD>
+<DT><A HREF="#lbAG">属性</A><DD>
+<DT><A HREF="#lbAH">標準規格</A><DD>
+<DT><A HREF="#lbAI">歴史</A><DD>
+<DT><A HREF="#lbAJ">関連項目</A><DD>
+</DL>
+<HR>
+This document was created by
+<A HREF="../../man/man1/man2html.1.html">man2html</A>,
+using the manual pages.<BR>
+</BODY>
+</HTML>
