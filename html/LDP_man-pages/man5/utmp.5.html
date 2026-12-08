@@ -25,17 +25,17 @@ utmp, wtmp - ログイン記録
 <A NAME="lbAD">&nbsp;</A>
 <H2>説明</H2>
 
-<I>utmp</I> ファイルを見ることで、現在誰がシステムを使っているかという情報 が得られる。ただすべてのプログラムが utmp ファイルを
-更新しているわけではないので、実際にはそれ以上のユーザーが システムを使っている可能性がある。
+<I>utmp</I> ファイルを見ることで、現在誰がシステムを使っているかという情報 が得られます。ただすべてのプログラムが utmp ファイルを
+更新しているわけではないので、実際にはそれ以上のユーザーが システムを使っている可能性があります。
 <P>
 
 <B>警告:</B> (愚かにも) 多くのシステムプログラムがその整合性に依存しているので、 <I>utmp</I> ファイルは &quot;other&quot;
-に分類されるユーザーに対して 書き込み可能にしてはならない。 ファイルの所有者とグループオーナー以外のユーザーに対して <I>utmp</I>
-ファイルを書き込み可能な状態にしておくと、 システムのログファイルを偽造されたり、システムファイルの 改ざんを受けるといったリスクを犯すことになる。
+に分類されるユーザーに対して 書き込み可能にしてはいけません。 ファイルの所有者とグループオーナー以外のユーザーに対して <I>utmp</I>
+ファイルを書き込み可能な状態にしておくと、 システムのログファイルを偽造されたり、システムファイルの 改ざんを受けるといったリスクを犯すことになります。
 <P>
 
-このファイルは <I>utmp</I> 構造体の繰り返しで構成される。 この構造体は <I>&lt;<A HREF="file:///usr/include/utmp.h">utmp.h</A>&gt;</I> で以下のように定義されている
-(ここに記述してあるのは幾つかの大まかな定義のみで、 詳細は libc のバージョンにより変わることに注意が必要である)。
+このファイルは <I>utmp</I> 構造体の繰り返しで構成されます。 この構造体は <I>&lt;<A HREF="file:///usr/include/utmp.h">utmp.h</A>&gt;</I> で以下のように定義されている
+(ここに記述してあるのは幾つかの大まかな定義のみで、 詳細は libc のバージョンにより変わることに注意が必要です)。
 <P>
 
 
@@ -79,9 +79,10 @@ struct utmp {
     struct  exit_status ut_exit;  /* Exit status of a process
                                      marked as DEAD_PROCESS; not
                                      used by Linux <B>init</B>(1)&nbsp;*/
-    /* The ut_session and ut_tv fields must be the same size when
-       compiled 32- and 64-bit.  This allows data files and shared
-       memory to be shared between 32- and 64-bit applications.  */
+    /* ut_session と ut_tv フィールドは、32ビットでコンパイルされた場合と
+       64ビットでコンパイルされた場合で同じサイズである必要があります。
+       こうすることで、32ビットと64ビットのアプリケーションで、
+       データファイルと共有メモリを共有することができるようになります。  */
 #if __WORDSIZE == 64 &amp;&amp; defined __WORDSIZE_COMPAT32
     int32_t ut_session;           /* Session ID (<B><A HREF="../man2/getsid.2.html">getsid</A></B>(2)),
                                      used for windowing */
@@ -112,54 +113,49 @@ struct utmp {
 
 <P>
 
-This structure gives the name of the special file associated with the user's
-terminal, the user's login name, and the time of login in the form of
-<B><A HREF="../man2/time.2.html">time</A></B>(2).  String fields are terminated by a null byte ('\0')
-if they are shorter than the size of the field.
+この構造体からユーザーの使っている端末のスペシャルファイル名、 ユーザーのログイン名、 (<B><A HREF="../man2/time.2.html">time</A></B>(2)
+形式での)ログイン時刻がわかります。文字列フィールドは、 フィールドの長さより文字列が短い場合には、ヌルバイト ('\0')
+によって終端されます。
 <P>
 
-最初のエントリーは <B>init</B>(1)  コマンドが <B><A HREF="../../SysVinit/man5/inittab.5.html">inittab</A></B>(5)  を処理することで作られる。 あるエントリーを処理する前に、
-<B>init</B>(1)  は <I>ut_type</I> を <B>DEAD_PROCESS</B> に初期化する。 レコードの <I>ut_type</I> が
+最初のエントリーは <B>init</B>(1)  コマンドが <B><A HREF="../../SysVinit/man5/inittab.5.html">inittab</A></B>(5)  を処理することで作られます。 あるエントリーを処理する前に、
+<B>init</B>(1)  は <I>ut_type</I> を <B>DEAD_PROCESS</B> に初期化します。 レコードの <I>ut_type</I> が
 <B>DEAD_PROCESS</B> と <B>RUN_LVL</B> のいずれでもなく、 かつ PID が <I>ut_pid</I>
-であるプロセスがいない場合は、<I>ut_user</I>, <I>ut_host</I>, <I>ut_time</I> をヌルバイトでクリアして初期化を行う。 必要な
+であるプロセスがいない場合は、<I>ut_user</I>, <I>ut_host</I>, <I>ut_time</I> をヌルバイトでクリアして初期化を行ないます。 必要な
 <I>ut_id</I> を持つ空のレコードを見つけられなかった場合、 <B>init</B>(1)  は新しいレコードを作る。inittab から <I>ut_id</I>
-を設定し、 <I>ut_pid</I> および <I>ut_time</I> を現在値に、 <I>ut_type</I> を <B>INIT_PROCESS</B> に設定する。
+を設定し、 <I>ut_pid</I> および <I>ut_time</I> を現在値に、 <I>ut_type</I> を <B>INIT_PROCESS</B> に設定します。
 <P>
 
 <B>mingetty</B>(8)  (または <B><A HREF="../../util-linux/man8/agetty.8.html">agetty</A></B>(8))  は pid でエントリーを特定し、 <I>ut_type</I> を
 <B>LOGIN_PROCESS</B> に変更し、 <I>ut_time</I> を更新し、<I>ut_line</I>を設定した後、接続が確立されるのを待つ。
 <B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1)  はユーザー認証が終了すると、 <I>ut_type</I> を <B>USER_PROCESS</B> に変更し、 <I>ut_time</I>
-を更新し、<I>ut_host</I> と <I>ut_addr</I>を設定する。 <B>mingetty</B>(8)  (または <B><A HREF="../../util-linux/man8/agetty.8.html">agetty</A></B>(8))  と
-<B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1)  により異なるが、 <I>ut_pid</I> の代わりに <I>ut_line</I> を使ってレコードの特定が行われることもある
+を更新し、<I>ut_host</I> と <I>ut_addr</I>を設定します。 <B>mingetty</B>(8)  (または <B><A HREF="../../util-linux/man8/agetty.8.html">agetty</A></B>(8))  と
+<B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1)  により異なりますが、 <I>ut_pid</I> の代わりに <I>ut_line</I> を使ってレコードの特定が行われることもあります
 (<I>ut_pid</I> を使う方が望ましい) 。
 <P>
 
 <B>init</B>(1)  はプロセスの終了を検出した場合、 <I>ut_pid</I> をキーとして utmp のエントリーを特定し、 <I>ut_type</I> を
-<B>DEAD_PROCESS</B> に設定し、 <I>ut_user</I>, <I>ut_host</I>, <I>ut_time</I> をヌルバイトでクリアする。
+<B>DEAD_PROCESS</B> に設定し、 <I>ut_user</I>, <I>ut_host</I>, <I>ut_time</I> をヌルバイトでクリアします。
 <P>
 
-<B>xterm</B>(1)  and other terminal emulators directly create a <B>USER_PROCESS</B>
-record and generate the <I>ut_id</I> by using the string that suffix part of the
-terminal name (the characters following <I>/dev/</I>[pt]<I>ty</I>).  If they find a
-<B>DEAD_PROCESS</B> for this ID, they recycle it, otherwise they create a new
-entry.  If they can, they will mark it as <B>DEAD_PROCESS</B> on exiting and it
-is advised that they null <I>ut_line</I>, <I>ut_time</I>, <I>ut_user</I>, and <I>ut_host</I>
-as well.
+<B>xterm</B>(1)  コマンドや他の端末エミュレータは 直接 <B>USER_PROCESS</B> のレコードを作り、 端末名のサフィックス文字列
+(<I>/dev/</I>[pt]<I>ty</I> に続く文字列)  を使って <I>ut_id</I> の値を生成します。 この id を持つエントリーが
+<B>DEAD_PROCESS</B> であった場合には再利用し、 それ以外の場合には新しいエントリーが作られます。 可能な場合にはプロセス終了時に
+<B>DEAD_PROCESS</B> と設定し、 さらに <I>ut_line</I>, <I>ut_time</I>, <I>ut_user</I>, <I>ut_host</I>
+をヌルバイトでクリアすることが奨励されています。
 <P>
 
 <B><A HREF="../../netkit/man8/telnetd.8.html">telnetd</A></B>(8)  は <B>LOGIN_PROCESS</B> を設定するだけでよく、 残りの処理は通常通り <B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1)
-に任せればよい。 telnet のセッションが終了した後、前述のように <B><A HREF="../../netkit/man8/telnetd.8.html">telnetd</A></B>(8)  が utmp のエントリーを初期化する。
+に任せればすみます。 telnet のセッションが終了した後、前述のように <B><A HREF="../../netkit/man8/telnetd.8.html">telnetd</A></B>(8)  が utmp のエントリーを初期化します。
 <P>
 
-The <I>wtmp</I> file records all logins and logouts.  Its format is exactly like
-<I>utmp</I> except that a null username indicates a logout on the associated
-terminal.  Furthermore, the terminal name <B>~</B> with username <B>shutdown</B>
-or <B>reboot</B> indicates a system shutdown or reboot and the pair of terminal
-names <B>|</B>/<B>}</B> logs the old/new system time when <B><A HREF="../../0MultiFileIdx/man1/date.1.html">date</A></B>(1)  changes it.
-<I>wtmp</I> is maintained by <B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1), <B>init</B>(1), and some versions of
-<B>getty</B>(8)  (e.g., <B>mingetty</B>(8)  or <B><A HREF="../../util-linux/man8/agetty.8.html">agetty</A></B>(8)).  None of these
-programs creates the file, so if it is removed, record-keeping is turned
-off.
+<I>wtmp</I> ファイルには、すべてのログインとログアウトが記録されます。 そのフォーマットは、ログアウト済の端末でユーザー名がヌルとなること以外は
+<I>utmp</I> とまったく同じです。 ユーザー名が <B>shutdown</B> もしくは <B>reboot</B> の端末名 <B>~</B> は、システムの停止
+(shutdown) または再起動 (reboot)  を意味します。またその端末名が <B>|</B> と <B>}</B> の対は <B><A HREF="../../0MultiFileIdx/man1/date.1.html">date</A></B>(1)
+コマンドで変更した新／旧のシステム時刻を記録しています。 <I>wtmp</I> ファイルは <B><A HREF="../../shadow/man1/login.1.html">login</A></B>(1), <B>init</B>(1)
+やいくつかのバージョンの <B>getty</B>(8)  (<B>mingetty</B>(8)  または <B><A HREF="../../util-linux/man8/agetty.8.html">agetty</A></B>(8))  により管理されています。
+これらのプログラムはどれもファイルを新たに作成しないので、 ファイルを削除することで情報の記録 (record-keeping)
+を止めることができます。
 <A NAME="lbAE">&nbsp;</A>
 <H2>ファイル</H2>
 
@@ -170,14 +166,12 @@ off.
 <A NAME="lbAF">&nbsp;</A>
 <H2>バージョン</H2>
 
-POSIX.1 does not specify a <I>utmp</I> structure, but rather one named <I>utmpx</I>
-(as part of the XSI extension), with specifications for the fields
-<I>ut_type</I>, <I>ut_pid</I>, <I>ut_line</I>, <I>ut_id</I>, <I>ut_user</I>, and <I>ut_tv</I>.
-POSIX.1 does not specify the lengths of the <I>ut_line</I> and <I>ut_user</I>
-fields.
+POSIX.1 では、 <I>utmp</I> 構造体ではなく、 （XSI 拡張の一部として）<I>utmpx</I> 構造体を規定しています。 <I>utmpx</I>
+構造体で規定されているのは、フィールド <I>ut_type</I>, <I>ut_pid</I>, <I>ut_line</I>, <I>ut_id</I>, <I>ut_user</I>,
+<I>ut_tv</I> です。 POSIX.1 では、フィールド <I>ut_line</I> と <I>ut_user</I> の長さは規定されていません。
 <P>
 
-Linux では、 <I>utmpx</I> 構造体の定義は <I>utmp</I> 構造体と同じである。
+Linux では、 <I>utmpx</I> 構造体の定義は <I>utmp</I> 構造体と同じです。
 <A NAME="lbAG">&nbsp;</A>
 <H2>標準規格</H2>
 
@@ -185,19 +179,19 @@ Linux.
 <A NAME="lbAH">&nbsp;</A>
 <H2>歴史</H2>
 
-Linux での utmp のエントリーは v7/BSD や System V のいずれにも準拠しておらず、 その両方が混在したものである。
+Linux での utmp のエントリーは v7/BSD や System V のいずれにも準拠しておらず、 その両方が混在したものです。
 <P>
 
-v7/BSD ではより少しの項目しかない; もっとも重要なことは、<I>ut_type</I> が無いことである。 そのため v7/BSD 系のプログラムでは
-(たとえば) 死んだ状態のエントリーや ログイン状態のエントリーまで表示されてしまうことになった。
-さらにセッション用のスロットを割り当てるための設定ファイルがない。 BSD に設定ファイルがあるのは <I>ut_id</I> がないからである。
+v7/BSD ではより少しの項目しかありません; もっとも重要なことは、<I>ut_type</I> が無いことです。 そのため v7/BSD
+系のプログラムでは (たとえば) 死んだ状態のエントリーや ログイン状態のエントリーまで表示されてしまうことになってしまいました。
+さらにセッション用のスロットを割り当てるための設定ファイルがありません。 BSD に設定ファイルがあるのは <I>ut_id</I> がないからです。
 <P>
 
 Linux (System V 系)では、設定ファイルを必要とせず セッション用のスロットを割り当てるので、一旦設定 されてしまうとレコードの
-<I>ut_id</I> は決して変更されない。 <I>ut_id</I> をクリアすると競合状態におちいり、 utmp
-のエントリーを壊したり、潜在的なセキュリティホールになる可能性がある。 上述のフィールドをヌルバイトで埋めてクリアしておくのは、 System V
-での取り決めでは必要とはされていないが、 BSD での取り決めを前提としていて、かつ utmp を更新しない多くのプログラムが
-動作するようにするためである。 Linux ではここまで記述してきたように、行内容の表示は BSD の慣例に従っている。
+<I>ut_id</I> は決して変更されません。 <I>ut_id</I> をクリアすると競合状態におちいり、 utmp
+のエントリーを壊したり、潜在的なセキュリティホールになる可能性があります。 上述のフィールドをヌルバイトで埋めてクリアしておくのは、 System V
+での取り決めでは必要とはされていませんが、 BSD での取り決めを前提としていて、かつ utmp を更新しない多くのプログラムが
+動作するようにするためです。 Linux ではここまで記述してきたように、行内容の表示は BSD の慣例に従っています。
 <P>
 
 
@@ -206,26 +200,25 @@ Linux (System V 系)では、設定ファイルを必要とせず セッショ�
 
 
 
-<B>UT_UNKNOWN</B> は Linux で作られたもののようである。 System V には <I>ut_host</I> も <I>ut_addr_v6</I>
-も存在しない。
+<B>UT_UNKNOWN</B> は Linux で作られたもののようです。 System V には <I>ut_host</I> も <I>ut_addr_v6</I>
+も存在しません。
 <A NAME="lbAI">&nbsp;</A>
 <H2>注意</H2>
 
-ファイルを削除することで utmp への記録を止められる 他の様々なシステムとは違い、Linux では utmp ファイルを必ずおいて おく必要がある。
-<B><A HREF="../../0MultiFileIdx/man1/who.1.html">who</A></B>(1)  コマンドが機能しないようにしたい場合には、 utmp ファイルの全ユーザーに対する読み取り許可を設定しないようにする。
+ファイルを削除することで utmp への記録を止められる他の様々なシステムとは違い、Linux では utmp ファイルを必ずおいて
+おく必要があります。 <B><A HREF="../../0MultiFileIdx/man1/who.1.html">who</A></B>(1)  コマンドが機能しないようにしたい場合には、 utmp
+ファイルの全ユーザーに対する読み取り許可を設定しないようにします。
 <P>
 
-ファイルのフォーマットはマシンに依存するので、ファイルが作られた マシンもしくは同一アーキテクチャーのマシン上でのみ処理することを推奨する。
+ファイルのフォーマットはマシンに依存するので、ファイルが作られたマシンもしくは同一アーキテクチャーのマシン上でのみ処理することを推奨します。
 <P>
 
-Note that on <I>biarch</I> platforms, that is, systems which can run both 32-bit
-and 64-bit applications (x86-64, ppc64, s390x, etc.), <I>ut_tv</I> is the same
-size in 32-bit mode as in 64-bit mode.  The same goes for <I>ut_session</I> and
-<I>ut_time</I> if they are present.  This allows data files and shared memory to
-be shared between 32-bit and 64-bit applications.  This is achieved by
-changing the type of <I>ut_session</I> to <I>int32_t</I>, and that of <I>ut_tv</I> to a
-struct with two <I>int32_t</I> fields <I>tv_sec</I> and <I>tv_usec</I>.  Since <I>ut_tv</I>
-may not be the same as <I>struct~timeval</I>, then instead of the call:
+注意すべき点としては、 <I>biarch</I> なプラットフォーム、つまり 32ビットと 64ビットの両方の アプリケーションを実行できるシステム
+(x86-64, ppc64, s390x など) では、 <I>ut_tv</I> のサイズは 32ビットモードと 64ビットモードで同じです。
+<I>ut_session</I> と <I>ut_time</I> も、存在する場合には同様に同じサイズです。これにより、32ビットアプリケーションと
+64ビットアプリケーション の間でデータファイルと共有メモリーを共有することが可能になります。そのためには、 <I>ut_session</I> を
+<I>int32_t</I> 型に、 <I>ut_tv</I> を 2つの <I>int32_t</I> 型のフィールド <I>tv_sec</I>, <I>tv_usec</I>
+を持つ構造体に変更すればよいのですが、 <I>ut_tv</I> は <I>struct&nbsp;timeval</I> と同じサイズとは限らないので、
 <P>
 
 
@@ -236,7 +229,7 @@ gettimeofday((struct timeval *) &amp;ut.ut_tv, NULL);
 
 <P>
 
-のような呼び出しをするのではなく、 以下のように各フィールドを設定する方法が推奨される:
+のような呼び出しをするのではなく、 以下のように各フィールドを設定する方法が推奨されます:
 <P>
 
 
