@@ -19,7 +19,7 @@ getrpcent_r, getrpcbyname_r, getrpcbynumber_r - RPC エントリーを
 <A NAME="lbAC">&nbsp;</A>
 <H2>ライブラリ</H2>
 
-標準 C ライブラリ (<I>libc</I>,~<I>-lc</I>)
+標準 C ライブラリ (<I>libc</I>,&nbsp;<I>-lc</I>)
 <A NAME="lbAD">&nbsp;</A>
 <H2>書式</H2>
 
@@ -47,61 +47,55 @@ glibc 向けの機能検査マクロの要件 (<B><A HREF="../man7/feature_test_
 
 <B>getrpcent_r</B>(), <B>getrpcbyname_r</B>(), <B>getrpcbynumber_r</B>():
 <PRE>
-    Since glibc 2.19:
+    glibc 2.19 超:
         _DEFAULT_SOURCE
-    glibc 2.19 and earlier:
+    glibc 2.19 以前:
         _BSD_SOURCE || _SVID_SOURCE
 </PRE>
 
 <A NAME="lbAE">&nbsp;</A>
 <H2>説明</H2>
 
-関数 <B>getrpcent_r</B>(), <B>getrpcbyname_r</B>(), <B>getrpcbynumber_r</B>() は、
-それぞれ <B><A HREF="../man3/getrpcent.3.html">getrpcent</A></B>(3), <B><A HREF="../man3/getrpcbyname.3.html">getrpcbyname</A></B>(3), <B><A HREF="../man3/getrpcbynumber.3.html">getrpcbynumber</A></B>(3) の
-リエントラント版である。
-<I>rpcent</I> 構造体の返し方と、関数呼び出し時の引数と返り値が異なる。
-このマニュアルページでは、リエントラントでない関数との違いだけを
-説明する。
+<B>getrpcent_r</B>(), <B>getrpcbyname_r</B>(), <B>getrpcbynumber_r</B>() は、それぞれ
+<B><A HREF="../man3/getrpcent.3.html">getrpcent</A></B>(3), <B><A HREF="../man3/getrpcbyname.3.html">getrpcbyname</A></B>(3), <B><A HREF="../man3/getrpcbynumber.3.html">getrpcbynumber</A></B>(3)
+のリエントラント版です。<I>rpcent</I>
+構造体の返し方と、署名を呼び出す関数と返り値が異なります。このマニュアルページでは、リエントラントでない関数との違いだけを説明します。
 <P>
 
 これらの関数は、関数の結果として静的に割り当てられた <I>rpcent</I> 構造体
 へのポインターを返すのではなく、 <I>rpcent</I> 構造体を <I>result_buf</I> が
-指す場所にコピーする。
+指す場所にコピーします。
 <P>
 
 
 
 
 
-The <I>buf</I> array is used to store the string fields pointed to by the
-returned <I>rpcent</I> structure.  (The nonreentrant functions allocate these
-strings in static storage.)  The size of this array is specified in
-<I>size</I>.  If <I>buf</I> is too small, the call fails with the error <B>ERANGE</B>,
-and the caller must try again with a larger buffer.  (A buffer of size 1024
-bytes should be sufficient for most applications.)
+配列 <I>buf</I> は、返される <I>rpcent</I> 構造体が指す文字列フィールドを格納するのに使用されます
+(リエントラントでない関数の場合は、これらの文字列は静的な領域に格納されます)。この配列の大きさは <I>size</I> で指定されます。<I>buf</I>
+が小さすぎる場合、関数呼び出しはエラー <B>ERANGE</B> で失敗し、呼び出し側ではより大きなバッファーで再度呼び出す必要があります
+(ほとんどのアプリケーションでは、長さ 1024 バイトのバッファーで十分なはずです)。
 <P>
 
-関数呼び出しで RPC レコードの取得に成功すると、
-<I>*result</I> は <I>result_buf</I> を指すように設定される。
-それ以外の場合は <I>*result</I> に NULL が設定される。
+関数呼び出しで RPC レコードの取得に成功すると、<I>*result</I> は <I>result_buf</I> を指すように設定されます。それ以外の場合は
+<I>*result</I> に NULL が設定されます。
 <A NAME="lbAF">&nbsp;</A>
 <H2>返り値</H2>
 
-成功すると、これらの関数は 0 を返す。エラーの場合、「エラー」の節の
-リストにある正のエラー番号のいずれかを返す。
+成功すると、これらの関数は 0 を返します。エラーの場合、「エラー」の節の
+リストにある正のエラー番号のいずれかを返します。
 <P>
 
-On error, record not found (<B>getrpcbyname_r</B>(), <B>getrpcbynumber_r</B>()), or
-end of input (<B>getrpcent_r</B>())  <I>*result</I> is set to NULL.
+エラーの場合、レコードが見つからなかった場合 (<B>getrpcbyname_r</B>(),<B>getrpcbyaddr_r</B>())
+やこれ以上レコードがない場合 (<B>getrpcent_r</B>())、<I>*result</I> には NULL が設定されます。
 <A NAME="lbAG">&nbsp;</A>
 <H2>エラー</H2>
 
 <DL COMPACT>
 <DT><B>ENOENT</B><DD>
-(<B>getrpcent_r</B>())  データベースにこれ以上レコードがない。
+(<B>getrpcent_r</B>())  データベースにこれ以上レコードがありません。
 <DT><B>ERANGE</B><DD>
-<I>buf</I> is too small.  Try again with a larger buffer (and increased
-<I>size</I>).
+<I>buf</I> が小さすぎます。もっと大きなバッファーにして (または <I>size</I> を増やして) 再度呼び出してください。
 </DL>
 <A NAME="lbAH">&nbsp;</A>
 <H2>属性</H2>
@@ -121,8 +115,7 @@ end of input (<B>getrpcent_r</B>())  <I>*result</I> is set to NULL.
 <A NAME="lbAI">&nbsp;</A>
 <H2>バージョン</H2>
 
-Functions with similar names exist on some other systems, though typically
-with different calling signatures.
+他のシステムにも同様の名前の関数が存在する場合がありますが、通常は関数の引数が異なります。
 <A NAME="lbAJ">&nbsp;</A>
 <H2>標準規格</H2>
 
