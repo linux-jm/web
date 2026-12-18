@@ -16,9 +16,9 @@ Section: C Library Functions (3)<BR>Updated: 2026-02-08<BR><A HREF="#index">Inde
 
 iconv - 文字セット変換を行う
 <A NAME="lbAC">&nbsp;</A>
-<H2>LIBRARY</H2>
+<H2>ライブラリ</H2>
 
-標準 C ライブラリ (<I>libc</I>,~<I>-lc</I>)
+標準 C ライブラリ (<I>libc</I>,&nbsp;<I>-lc</I>)
 <A NAME="lbAD">&nbsp;</A>
 <H2>書式</H2>
 
@@ -34,94 +34,82 @@ iconv - 文字セット変換を行う
 <H2>説明</H2>
 
 <B>iconv</B>() 関数は、ある文字エンコーディングの文字シーケンス列を別の文字
-エンコーディングの文字シーケンスに変換する。<I>cd</I> 引数は変換ディスク
+エンコーディングの文字シーケンスに変換します。<I>cd</I> 引数は変換ディスク
 リプタ (conversion descriptor) であり、以前は <B><A HREF="../man3/iconv_open.3.html">iconv_open</A></B>(3) を呼び出
-すことで生成されていた。変換ディスクリプターは <B>iconv</B>() が変換に使用す
-る文字エンコーディングを定義するものである。 <I>inbuf</I> 引数は入力シー
+すことで生成されていました。変換ディスクリプターは <B>iconv</B>() が変換に使用す
+る文字エンコーディングを定義するものです。 <I>inbuf</I> 引数は入力シー
 ケンスの先頭バイトを指す変数のアドレスであり、<I>inbytesleft</I> は入力シー
-ケンスのバッファーのバイト数を示す。<I>outbuf</I> 引数は出力バッファーで利用
+ケンスのバッファーのバイト数を示します。<I>outbuf</I> 引数は出力バッファーで利用
 できる先頭バイトを指す変数のアドレスであり、 <I>outbytesleft</I> は出力
-バッファーのバイト数を示す。
+バッファーのバイト数を示します。
 <P>
 
-主に使われるのは、 「<I>inbuf</I> が NULL でなく、かつ <I>*inbuf</I> が NULL でない」 という場合である。 この場合、
-<B>iconv</B>()  関数は、 <I>*inbuf</I> で始まるマルチバイト文字列を <I>*outbuf</I> で始まるマルチバイト文字列に変換する。
+主に使われるのは、 「<I>inbuf</I> が NULL でなく、かつ <I>*inbuf</I> が NULL でない」 という場合です。 この場合、
+<B>iconv</B>()  関数は、 <I>*inbuf</I> で始まるマルチバイト文字列を <I>*outbuf</I> で始まるマルチバイト文字列に変換します。
 <I>*inbuf</I> を先頭として最大 <I>*inbytesleft</I> バイトが読み込まれ、 <I>*outbuf</I> を先頭として最大
-<I>*outbytesleft</I> バイトが書き出される。
+<I>*outbytesleft</I> バイトが書き出されます。
 <P>
 
-The <B>iconv</B>()  function converts one multibyte character at a time, and for
-each character conversion it increments <I>*inbuf</I> and decrements
-<I>*inbytesleft</I> by the number of converted input bytes, it increments
-<I>*outbuf</I> and decrements <I>*outbytesleft</I> by the number of converted output
-bytes, and it updates the conversion state contained in <I>cd</I>.  If the
-character encoding of the input is stateful, the <B>iconv</B>()  function can
-also convert a sequence of input bytes to an update to the conversion state
-without producing any output bytes; such input is called a
-<I>shift~sequence</I>.  The conversion can stop for five reasons:
+<B>iconv</B>() 関数は 1 度に 1 つのマルチバイト文字を変換します。 そして、各文字変換毎に、変換された入力バイトの数だけ <I>*inbuf</I>
+を増加させ、<I>*inbytesleft</I> を減少させます。 また、変換された出力バイトの数だけ <I>*outbuf</I>
+を増加させ、<I>*outbytesleft</I> を減少させます。 さらに、<I>cd</I> に含まれる変換状態を更新します。
+入力の文字エンコーディングが状態を持つ場合、 <B>iconv</B>() 関数は入力バイトの列に対して変換にも対応しており、
+バイト出力を伴わずに変換状態を更新することができます。 変換は、次の 5 つの場合に停止します。
 <DL COMPACT>
 <DT>&bull;<DD>
 入力に無効なマルチバイト文字列があった場合。この場合、
-関数は <I>errno</I> を <B>EILSEQ</B> に設定し、 <I>(size_t)&nbsp;-1</I> を返す。
-<I>*inbuf</I> は、無効なマルチバイト文字列の先頭を指したままになる。
+関数は <I>errno</I> を <B>EILSEQ</B> に設定し、 <I>(size_t)&nbsp;-1</I> を返します。
+<I>*inbuf</I> は、無効なマルチバイト文字列の先頭を指したままになります。
 <DT>&bull;<DD>
-A multibyte sequence is encountered that is valid but that cannot be
-translated to the character encoding of the output.  This condition depends
-on the implementation and on the conversion descriptor.  In the GNU C
-library and GNU libiconv, if <I>cd</I> was created without the suffix
-<B>//TRANSLIT</B> or <B>//IGNORE</B>, the conversion is strict: lossy conversions
-produce this condition.  If the suffix <B>//TRANSLIT</B> was specified,
-transliteration can avoid this condition in some cases.  In the musl C
-library, this condition cannot occur because a conversion to <B>'*'</B>
-is used as a fallback.  In the FreeBSD, NetBSD, and Solaris implementations
-of <B>iconv</B>(), this condition cannot occur either, because a conversion to
-<B>'?'</B> is used as a fallback.  When this condition is met,
-<B>iconv</B>()  sets <I>errno</I> to <B>EILSEQ</B> and returns <I>(size_t)&nbsp;-1</I>.
-<I>*inbuf</I> is left pointing to the beginning of the unconvertible multibyte
-sequence.
+有効だが、出力の文字エンコーディングに変換できないマルチバイト文字列があるとします。この状況は、実装と変換記述子に依存します。GNU C ライブラリと
+GNU libiconv では、<I>cd</I> が接尾辞 <B>//TRANSLIT</B> または <B>//IGNORE</B>
+なしで作成された場合、変換は厳密です。損失のある変換では、この状況が発生します。接尾辞 <B>//TRANSLIT</B>
+が指定されている場合、音訳によりこの状況を回避できる場合があります。musl C ライブラリでは、<B>\[aq]*\[aq]</B>
+への変換が代替として使用されるため、この状況は発生しません。<B>iconv</B>() の FreeBSD、NetBSD、および Solaris 実装では、
+<B>\[aq]?\[aq]</B> への変換が代替として使用されるため、この状況も発生しません。この状況が満たされると、<B>iconv</B>() は
+<I>errno</I> を <B>EILSEQ</B> に設定し、<I>(size_t)\ -1</I> を返します。<I>*inbuf</I>
+は、変換できないマルチバイト文字列の先頭を指したままになります。
 <DT>&bull;<DD>
 入力バイト文字列が完全に変換され、<I>*inbytesleft</I> が 0 になった場合。
-この場合、 <B>iconv</B>() は呼出しの間に非可逆変換が行われた回数を返す。
+この場合、 <B>iconv</B>() は呼出しの間に非可逆変換が行われた回数を返します。
 <DT>&bull;<DD>
 入力に不完全なマルチバイト文字列があり、入力バイト文字列がその後で終了
 している場合。この場合、関数は、<I>errno</I> を <B>EINVAL</B> に設定し、
-<I>(size_t)&nbsp;-1</I> を返す。 <I>*inbuf</I> は、不完全なマルチバイト文字列の先頭
-を指したままにされる。
+<I>(size_t)&nbsp;-1</I> を返します。 <I>*inbuf</I> は、不完全なマルチバイト文字列の先頭
+を指したままにされます。
 <DT>&bull;<DD>
 出力バッファーに次の変換された文字列のための空きがない場合。 この場合、
-<I>errno</I> が <B>E2BIG</B> に設定され、 <I>(size_t)&nbsp;-1</I> が返される。
+<I>errno</I> が <B>E2BIG</B> に設定され、 <I>(size_t)&nbsp;-1</I> が返されます。
 </DL>
 <P>
 
-別のケースとしては、 「<I>inbuf</I> が NULL、または <I>*inbuf</I> が NULL である。 しかし、<I>outbuf</I> が NULL
-でなく、かつ <I>*outbuf</I> が NULL でない」 という場合がある。 この場合、 <B>iconv</B>()  関数は、<I>cd</I>
-の変換状態を初期状態にして、 対応するシフト文字列を <I>*outbuf</I> に保存しようとする。 最大 <I>*outbytesleft</I>
-バイトが、<I>*outbuf</I> を始めとして書き出される。 このリセットされた文字列に対して、出力バッファーに空きがない場合、 この関数は
-<I>errno</I> を <B>E2BIG</B> に設定し、 <I>(size_t)&nbsp;-1</I> を返す。 それ以外の場合、この関数は、書き込まれたバイトの数だけ
-<I>*outbuf</I> を増加させ、<I>*outbytesleft</I> を減少させる。
+別のケースとしては、 「<I>inbuf</I> が NULL、または <I>*inbuf</I> が NULL です。 しかし、<I>outbuf</I> が NULL
+でなく、かつ <I>*outbuf</I> が NULL でない」 という場合があります。 この場合、 <B>iconv</B>()  関数は、<I>cd</I>
+の変換状態を初期状態にして、 対応するシフト文字列を <I>*outbuf</I> に保存しようとします。 最大 <I>*outbytesleft</I>
+バイトが、<I>*outbuf</I> を始めとして書き出されます。 このリセットされた文字列に対して、出力バッファーに空きがない場合、 この関数は
+<I>errno</I> を <B>E2BIG</B> に設定し、 <I>(size_t)&nbsp;-1</I> を返します。 それ以外の場合、この関数は、書き込まれたバイトの数だけ
+<I>*outbuf</I> を増加させ、<I>*outbytesleft</I> を減少させます。
 <P>
 
-3 番目のケースしては、 「<I>inbuf</I> が NULL、または <I>*inbuf</I> が NULL である。 かつ、<I>outbuf</I> が
-NULL、または <I>*outbuf</I> が NULL である」 という場合がある。 この場合、 <B>iconv</B>()  関数は、<I>cd</I>
-の変換状態を初期状態にする。
+3 番目のケースしては、 「<I>inbuf</I> が NULL、または <I>*inbuf</I> が NULL です。 かつ、<I>outbuf</I> が
+NULL、または <I>*outbuf</I> が NULL である」 という場合があります。 この場合、 <B>iconv</B>()  関数は、<I>cd</I>
+の変換状態を初期状態にします。
 <A NAME="lbAF">&nbsp;</A>
 <H2>返り値</H2>
 
-The <B>iconv</B>()  function returns the number of characters converted in a
-nonreversible way during this call; reversible conversions are not counted.
-In case of error, <B>iconv</B>()  returns <I>(size_t)&nbsp;-1</I> and sets <I>errno</I> to
-indicate the error.
+<B>iconv</B>()  関数は、呼出しの間に非可逆な方法で変換された文字数を返します。 つまり、可逆変換はカウントされません。
+エラーの場合、<B>iconv</B>() <I>(size_t)&nbsp;-1</I> を返し、エラーを示すため <I>errno</I> を設定します。
 <A NAME="lbAG">&nbsp;</A>
 <H2>エラー</H2>
 
-他のいろいろなエラーのうちから、以下のエラーが起こりうる。
+他のいろいろなエラーのうちから、以下のエラーが起こりえます。
 <DL COMPACT>
 <DT><B>E2BIG</B><DD>
-<I>*outbuf</I> に十分な空きがない。
+<I>*outbuf</I> に十分な空きがありません。
 <DT><B>EILSEQ</B><DD>
-入力に無効なマルチバイト文字列があった。
+入力に無効なマルチバイト文字列がありました。
 <DT><B>EINVAL</B><DD>
-入力に不完全なマルチバイト文字列があった。
+入力に不完全なマルチバイト文字列がありました。
 </DL>
 <A NAME="lbAH">&nbsp;</A>
 <H2>属性</H2>
@@ -138,8 +126,7 @@ indicate the error.
 
 <P>
 
-The <B>iconv</B>()  function is MT-Safe, as long as callers arrange for mutual
-exclusion on the <I>cd</I> argument.
+<B>iconv</B>() 関数は、呼び出し元が <I>cd</I> 引数で相互排他を設定している限り、MT-Safe です。
 <A NAME="lbAI">&nbsp;</A>
 <H2>標準規格</H2>
 
@@ -151,23 +138,22 @@ glibc 2.1.  POSIX.1-2001.
 <A NAME="lbAK">&nbsp;</A>
 <H2>注意</H2>
 
-In each series of calls to <B>iconv</B>(), the last should be one with <I>inbuf</I>
-or <I>*inbuf</I> equal to NULL, in order to flush out any partially converted
-input.
+<B>iconv</B>() への一連の呼び出しそれぞれにおいて、最後の引数は <I>inbuf</I> もしくは <I>*inbuf</I> が NULL
+となるべきです。これは、部分的に変換された入力をクリアするために必要です。
 <P>
 
-<I>inbuf</I> と <I>outbuf</I> は <I>char&nbsp;**</I> 型だが、これらの変数が指す
+<I>inbuf</I> と <I>outbuf</I> は <I>char&nbsp;**</I> 型ですが、これらの変数が指す
 オブジェクトが C の文字列、つまり文字の配列として解釈されることを意味
-するわけではない。文字バイトシーケンスの解釈は変換関数の内部で行われる。
+するわけではありません。文字バイトシーケンスの解釈は変換関数の内部で行われます。
 エンコーディングによっては、バイト 0 もマルチバイト文字の有効な
-構成要素の場合がある。
+構成要素の場合があります。
 <P>
 
 <B>iconv</B>() の呼び出し元は、 <B>iconv</B>() に渡すポインターが、
 必要な文字集合の文字にアクセスするのに適したものとなっていることを
-保証しなければならない。これには、アライメントに関して厳しい制限が
+保証しなければなりません。これには、アライメントに関して厳しい制限が
 あるプラットフォームにおいて正しいアライメントになっていることを
-保証するといったことも含まれる。
+保証するといったことも含まれます。
 <A NAME="lbAL">&nbsp;</A>
 <H2>関連項目</H2>
 
@@ -178,7 +164,7 @@ input.
 <A NAME="index">&nbsp;</A><H2>Index</H2>
 <DL>
 <DT><A HREF="#lbAB">名前</A><DD>
-<DT><A HREF="#lbAC">LIBRARY</A><DD>
+<DT><A HREF="#lbAC">ライブラリ</A><DD>
 <DT><A HREF="#lbAD">書式</A><DD>
 <DT><A HREF="#lbAE">説明</A><DD>
 <DT><A HREF="#lbAF">返り値</A><DD>
